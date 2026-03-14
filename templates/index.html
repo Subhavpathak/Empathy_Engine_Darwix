@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Empathy Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="bg-glow" id="bgGlow"></div>
+
+<div class="app">
+  <!-- HEADER -->
+  <header class="hero">
+    <div class="hero-icon">&#127911;</div>
+    <h1 class="hero-title">The Empathy Engine</h1>
+    <p class="hero-sub">Emotion-aware text-to-speech that actually <em>feels</em> something.</p>
+  </header>
+
+  <!-- INPUT -->
+  <section class="glass-card input-card">
+    <div class="input-top-row">
+      <label class="field-lbl">Your text</label>
+      <div class="voice-toggle" id="voiceToggle">
+        <button class="vt-btn active" data-v="female">&#9792; Female</button>
+        <button class="vt-btn" data-v="male">&#9794; Male</button>
+      </div>
+    </div>
+    <textarea id="textInput" placeholder="Try: I can't believe we actually did it!" rows="3" maxlength="2000"></textarea>
+    <div class="input-bottom">
+      <span class="char-cnt" id="charCnt">0 / 2000</span>
+      <button class="btn-synth" id="synthBtn"><span class="btn-play">&#9654;</span> Synthesize</button>
+    </div>
+  </section>
+
+  <!-- RESULTS (hidden) -->
+  <section class="glass-card result-card" id="resultCard" style="display:none;">
+
+    <!-- emotion banner -->
+    <div class="emo-banner" id="emoBanner">
+      <span class="emo-big-emoji" id="emoEmoji">&#128528;</span>
+      <div class="emo-info">
+        <div class="emo-name" id="emoName">NEUTRAL</div>
+        <div class="emo-sub-row">
+          <span class="emo-sub-label">Intensity</span>
+          <div class="emo-bar-track"><div class="emo-bar-fill" id="emoBarFill"></div></div>
+          <span class="emo-bar-pct" id="emoBarPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- waveform + player -->
+    <div class="wave-section">
+      <canvas id="waveCanvas" width="680" height="80"></canvas>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <!-- params -->
+    <div class="param-grid">
+      <div class="pg-item">
+        <svg class="pg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span class="pg-val" id="pRate">175</span><span class="pg-unit">wpm</span>
+        <span class="pg-lbl">Speed</span>
+      </div>
+      <div class="pg-item">
+        <svg class="pg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+        <span class="pg-val" id="pVol">0.85</span><span class="pg-unit">&nbsp;</span>
+        <span class="pg-lbl">Volume</span>
+      </div>
+      <div class="pg-item">
+        <svg class="pg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="pg-val" id="pPitch">0</span><span class="pg-unit">offset</span>
+        <span class="pg-lbl">Pitch</span>
+      </div>
+    </div>
+
+    <!-- sentiment breakdown -->
+    <div class="sent-section">
+      <h3 class="sec-title">Sentiment Breakdown</h3>
+      <div class="sent-rows">
+        <div class="sr"><span class="sr-lbl">Positive</span><div class="sr-track"><div class="sr-fill sr-pos" id="bPos"></div></div><span class="sr-val" id="vPos">0</span></div>
+        <div class="sr"><span class="sr-lbl">Neutral</span><div class="sr-track"><div class="sr-fill sr-neu" id="bNeu"></div></div><span class="sr-val" id="vNeu">0</span></div>
+        <div class="sr"><span class="sr-lbl">Negative</span><div class="sr-track"><div class="sr-fill sr-neg" id="bNeg"></div></div><span class="sr-val" id="vNeg">0</span></div>
+        <div class="sr">
+          <span class="sr-lbl">Compound</span>
+          <div class="compound-track"><div class="compound-dot" id="compDot"></div></div>
+          <span class="sr-val" id="vComp">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ssml -->
+    <details class="ssml-box">
+      <summary>View SSML Output</summary>
+      <pre id="ssmlPre"></pre>
+    </details>
+
+    <!-- history -->
+    <div class="hist-section" id="histSection" style="display:none;">
+      <h3 class="sec-title">Recent</h3>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </section>
+
+  <!-- EXAMPLES -->
+  <section class="glass-card example-card">
+    <h3 class="sec-title">Try these</h3>
+    <div class="chip-wrap" id="chipWrap">
+      <button class="chip">I'm so happy to hear that!</button>
+      <button class="chip">THIS IS THE BEST NEWS EVER!!!</button>
+      <button class="chip">I'm a bit worried about the results.</button>
+      <button class="chip">This is absolutely unacceptable and ridiculous!</button>
+      <button class="chip">How does this actually work?</button>
+      <button class="chip">Everything is fine, take your time.</button>
+      <button class="chip">Wow, I did NOT see that coming!</button>
+      <button class="chip">I really miss the way things used to be. So sad.</button>
+      <button class="chip">You are the WORST customer service I have ever dealt with!</button>
+      <button class="chip">I'm a little nervous about the presentation tomorrow.</button>
+    </div>
+  </section>
+
+  <footer class="app-foot">Built for the Darwix AI Challenge &mdash; The Empathy Engine v2</footer>
+</div>
+
+<script>var EMOTION_META = {{ emotion_meta_json|safe }};</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
